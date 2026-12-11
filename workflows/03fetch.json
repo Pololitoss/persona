@@ -1,0 +1,696 @@
+{
+  "name": "03fetch",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        48
+      ],
+      "id": "8736f866-098c-4e3f-8fe8-0015fa48b97d",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://feeds.bbci.co.uk/news/rss.xml",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "b4052931-21f1-4a67-b5aa-9b0217c98084",
+      "name": "RSS_BBC",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://www.lemonde.fr/rss/une.xml",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [
+        224,
+        192
+      ],
+      "id": "be8fdb43-7ce1-45af-a55f-f404770ddf39",
+      "name": "RSS_LeMonde",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6222469a-3715-49d2-a545-f16eb5981972",
+              "name": "titre",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "d2d181e7-d4bd-4173-bcba-8e60fff53f3d",
+              "name": "url",
+              "value": "={{ $json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "fe177379-342c-4280-bd72-9e43177b1740",
+              "name": "source",
+              "value": "BBC",
+              "type": "string"
+            },
+            {
+              "id": "2e5c436a-34f4-444c-96dd-fd73879096c4",
+              "name": "date",
+              "value": "={{ $json.isoDate }}",
+              "type": "string"
+            },
+            {
+              "id": "f8058049-6bf1-4a7c-9fcd-39638951dc3a",
+              "name": "extrait",
+              "value": "={{ $json.contentSnippet }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "ignoreConversionErrors": false,
+          "dotNotation": false
+        }
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "ea7e56dd-5777-4591-96e0-e4b1f669bc82",
+      "name": "Format_BBC",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6222469a-3715-49d2-a545-f16eb5981972",
+              "name": "titre",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "d2d181e7-d4bd-4173-bcba-8e60fff53f3d",
+              "name": "url",
+              "value": "={{ $json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "fe177379-342c-4280-bd72-9e43177b1740",
+              "name": "source",
+              "value": "LeMonde",
+              "type": "string"
+            },
+            {
+              "id": "2e5c436a-34f4-444c-96dd-fd73879096c4",
+              "name": "date",
+              "value": "={{ $json.isoDate }}",
+              "type": "string"
+            },
+            {
+              "id": "f8058049-6bf1-4a7c-9fcd-39638951dc3a",
+              "name": "extrait",
+              "value": "={{ $json.contentSnippet }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {
+          "ignoreConversionErrors": false,
+          "dotNotation": false
+        }
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        448,
+        192
+      ],
+      "id": "6d7f34a0-2b88-44c1-bdd1-e16790795f2a",
+      "name": "Format_LeMonde",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        896,
+        176
+      ],
+      "id": "7ace478d-8422-49f5-9539-68a92e68841f",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "url",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        192
+      ],
+      "id": "abe83c65-5f4a-40a8-8a1e-d4d7245fef69",
+      "name": "Remove Duplicates"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "as_dicts",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        576
+      ],
+      "id": "a884f4b3-e208-40f3-9c3e-1fa5d3d63eea",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4cbd721a-14db-4dea-bf18-a328f0ca42b3",
+              "name": "titre",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "90a31b69-a326-4275-9426-71a7e23e8b21",
+              "name": "url",
+              "value": "={{ $json.article_url }}",
+              "type": "string"
+            },
+            {
+              "id": "e40a27c6-2287-4ce8-bedc-5d9b0be2566b",
+              "name": "source",
+              "value": "AskNews",
+              "type": "string"
+            },
+            {
+              "id": "ec2b2c46-f567-48e8-9c49-87cd4abc3fe1",
+              "name": "date",
+              "value": "={{ $json.pub_date }}",
+              "type": "string"
+            },
+            {
+              "id": "fe3e2375-d502-4498-a346-3c49a4d1e0dc",
+              "name": "extrait",
+              "value": "={{ $json.summary }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        576
+      ],
+      "id": "e616c13f-b112-4a31-9cd1-4ccab0c84751",
+      "name": "Format_AskNews"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        720
+      ],
+      "id": "52418cdb-c7e9-42bc-93fc-e43be279e68c",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "3081fcb7-e354-4826-a1fc-e7fed5aa3dfa",
+              "leftValue": "={{ DateTime.fromISO($json.date) }}",
+              "rightValue": "={{ $now.minus({ hours: 24 }) }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "after"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        1344,
+        192
+      ],
+      "id": "4181fe57-1921-4e7d-b7a3-419a65354f06",
+      "name": "Filter_24h"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a99fad42-185e-4b1a-8eca-237ba7b2f096",
+              "leftValue": "={{ $json.url }}",
+              "rightValue": ".mp3",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {
+          "ignoreCase": true
+        }
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        1568,
+        192
+      ],
+      "id": "707f5539-c65a-4da1-bd78-2edfb2191b61",
+      "name": "Filter_mp3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "980891b3-4fd8-4bc8-b88b-1c6a20be7331",
+              "name": "extrait",
+              "value": "={{ ($json.extrait || '').length > 300 ? $json.extrait.slice(0, 300) + '…' : ($json.extrait || '') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1792,
+        192
+      ],
+      "id": "e5d41606-2d00-4f17-9a7a-4240eab46a96",
+      "name": "Edit_extrait"
+    },
+    {
+      "parameters": {
+        "url": "https://api.asknews.app/v1/news/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "health"
+            },
+            {
+              "name": "n_articles",
+              "value": "10"
+            },
+            {
+              "name": "hours_back",
+              "value": "24"
+            },
+            {
+              "name": "return_type",
+              "value": "dicts"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        576
+      ],
+      "id": "91e2903b-5969-490f-9a40-c2ddff5a57c4",
+      "name": "API_AskNews_health",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "KyzbyNVEwzXppWUk",
+          "name": "AskNews_API_Persona"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://api.asknews.app/v1/news/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "technology"
+            },
+            {
+              "name": "n_articles",
+              "value": "10"
+            },
+            {
+              "name": "hours_back",
+              "value": "24"
+            },
+            {
+              "name": "return_type",
+              "value": "dicts"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        384
+      ],
+      "id": "f4e35a35-7839-4d90-92f6-e31d8fb80e16",
+      "name": "API_AskNews_technology",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "KyzbyNVEwzXppWUk",
+          "name": "AskNews_API_Persona"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "url": "https://api.asknews.app/v1/news/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "movies"
+            },
+            {
+              "name": "n_articles",
+              "value": "10"
+            },
+            {
+              "name": "hours_back",
+              "value": "24"
+            },
+            {
+              "name": "return_type",
+              "value": "dicts"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        768
+      ],
+      "id": "815a9866-4341-42e4-abbf-19d3f752191f",
+      "name": "API_AskNews_movies",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "KyzbyNVEwzXppWUk",
+          "name": "AskNews_API_Persona"
+        }
+      },
+      "onError": "continueErrorOutput"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "RSS_BBC",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "API_AskNews_technology",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS_LeMonde",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "API_AskNews_health",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "API_AskNews_movies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS_BBC": {
+      "main": [
+        [
+          {
+            "node": "Format_BBC",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RSS_LeMonde": {
+      "main": [
+        [
+          {
+            "node": "Format_LeMonde",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format_BBC": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format_LeMonde": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Filter_24h",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Format_AskNews",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format_AskNews": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "RSS_BBC",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "RSS_LeMonde",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "API_AskNews_technology",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "API_AskNews_health",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "API_AskNews_movies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter_24h": {
+      "main": [
+        [
+          {
+            "node": "Filter_mp3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter_mp3": {
+      "main": [
+        [
+          {
+            "node": "Edit_extrait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API_AskNews_technology": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API_AskNews_health": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API_AskNews_movies": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "saveDataSuccessExecution": "all",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "e30ac3c0-0f42-419b-8c31-dcdc4526f8e2",
+  "meta": {},
+  "nodeGroups": [],
+  "id": "qZTxJsabVA73WtUH",
+  "tags": []
+}
